@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>countdown</title>
+</head>
+
+<body>
+    <div class="box">
+        <h2>
+            Date time countdown
+        </h2>
+
+        <input type="datetime-local" id="dateInput">
+        <button onclick="countdown()">Start coundown</button>
+        <div class="countdown" id="output"> Waiting......</div>
+
+    </div>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #0f172a;
+            color: #e5e7eb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .box {
+            background: #020517;
+            padding: 30px;
+            border-radius: 12px;
+            width: 320px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0);
+
+        }
+
+        input,
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+        }
+
+        button {
+            background: #22c55e;
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .countdown {
+
+            margin-top: 20px;
+            font-size: 18px;
+            letter-spacing: 1px;
+        }
+    </style>
+<script>
+    let  timer;
+    function countdown(isreloaded= false) {
+        clearInterval(timer);
+
+        const input = document.getElementById("dateInput").value;
+        const output = document.getElementById("output");
+
+        if (!input) {
+            output.innerText = "please select date and time"
+            return;
+        }
+        //for saving
+        if(!isreloaded){
+            localStorage.setItem("targetDate", input)
+        }
+
+        const targetDate = new Date(input).getTime();
+        timer = setInterval(() => {
+            const now = new Date().getTime();
+            const diff = targetDate - now;
+
+            if (diff <= 0) {
+                clearInterval(timer);
+                output.innerText = "Time up";
+                return
+            }
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / (1000 * 60)) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+            output.innerText = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+        }, 1000);
+        }
+
+        // for saving
+        window.onload = function(){
+            const saveDate = localStorage.getItem("targetDate")
+            if(saveDate){
+                document.getElementById("dateInput").value = saveDate;
+                countdown(true);
+            }
+        }
+</script>
+</body>
+
+</html>
